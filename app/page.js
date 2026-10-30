@@ -1,4 +1,5 @@
 import { getProducts } from "@/lib/api";
+import Link from "next/link";
 
 export default async function Home() {
   const { data: products } = await getProducts();
@@ -9,11 +10,14 @@ export default async function Home() {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {products.map((product) => (
-          <div key={product.id} className="rounded-lg border p-4">
+          <Link
+            key={product.id}
+            href={`/products/${product.id}`}
+            className="rounded-lg border p-4 transition hover:border-gray-400">
             <p className="text-sm text-gray-500">{product.category.name}</p>
             <h2 className="font-semibold">{product.name}</h2>
             <p className="mt-2">R$ {Number(product.price).toFixed(2)}</p>
-          </div>
+          </Link>
         ))}
       </div>
     </main>
