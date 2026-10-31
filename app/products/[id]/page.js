@@ -26,7 +26,7 @@ export default async function ProductPage({ params }) {
                 <p className="mt-4 max-w-2xl text-gray-400">{product.description}</p>
             </div>
 
-            <VariantSelector variants={product.variants} />
+            <VariantSelector product={product} />
         </main>
     );
 }
