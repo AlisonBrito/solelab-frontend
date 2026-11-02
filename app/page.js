@@ -1,23 +1,18 @@
 import { getProducts } from "@/lib/api";
-import Link from "next/link";
+import ProductCard from "@/components/ProductCard";
 
 export default async function Home() {
-  const { data: products } = await getProducts();
+  const { data: products, meta } = await getProducts();
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <h1 className="mb-6 text-2xl font-bold">Catálogo</h1>
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <p className="text-xs text-muted">Início / Catálogo</p>
+      <h1 className="mt-2 text-2xl font-bold">Catálogo</h1>
+      <p className="mt-1 text-sm text-muted">{meta.total} produtos</p>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
-          <Link
-            key={product.id}
-            href={`/products/${product.id}`}
-            className="rounded-lg border p-4 transition hover:border-gray-400">
-            <p className="text-sm text-gray-500">{product.category.name}</p>
-            <h2 className="font-semibold">{product.name}</h2>
-            <p className="mt-2">R$ {Number(product.price).toFixed(2)}</p>
-          </Link>
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
     </main>

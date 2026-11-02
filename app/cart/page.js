@@ -1,10 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
+import { apiRequest } from "@/lib/api";
 
 export default function CartPage() {
-    const { items, loaded, updateQuantity, removeItem, totalPrice } = useCart();
+    const { items, loaded, updateQuantity, removeItem, clearCart, totalPrice } =
+        useCart();
+    const { user, token, loaded: authLoaded } = useAuth();
+    const router = useRouter();
+
+    const [submitting, setSubmitting] = useState(false);
+    const [errors, setErrors] = useState([]);
+
+    async function handleCheckout() {
+        setErrors([]);
+        setSubmitting(true);
+
+        try {
+            const res = await apiRequest("/orders", {
+                method: "POST",
+                token,
+                body: {
+                    items: items.map((item) => ({
+                        product_variant_id: item.variantId,
+                        quantity: item.quantity,
+                    })),
+                },
+            });
+
+            clearCart();
+            router.push(`/orders/${res.data.id}`);
+        } catch (err) {
+            if (err.status === 401) {
+                setErrors(["Sua sessão expirou. Entre novamente."]);
+            } else {
+                const messages = Object.values(err.errors || {}).flat();
+                setErrors(messages.length > 0 ? messages : [err.message]);
+            }
+            setSubmitting(false);
+        }
+    }
 
     // Evita piscar "carrinho vazio" antes de ler o localStorage
     if (!loaded) return null;
@@ -70,14 +109,42 @@ export default function CartPage() {
                 ))}
             </ul>
 
-            <div className="mt-8 flex items-center justify-between border-t pt-6">
-                <p className="text-xl font-bold">Total: R$ {totalPrice.toFixed(2)}</p>
-                <button
-                    disabled
-                    className="rounded-md bg-white px-6 py-3 font-semibold text-black opacity-40"
-                >
-                    Finalizar compra (em breve)
-                </button>
+            <div className="mt-8 border-t pt-6">
+                <div className="flex items-center justify-between">
+                    <p className="text-xl font-bold">Total: R$ {totalPrice.toFixed(2)}</p>
+
+                    {authLoaded && user && (
+                        <button
+                            onClick={handleCheckout}
+                            disabled={submitting}
+                            className="rounded-md bg-brand px-6 py-3 font-semibold text-white disabled:opacity-40"
+                        >
+                            {submitting ? "Finalizando..." : "Finalizar compra"}
+                        </button>
+                    )}
+                </div>
+
+                {authLoaded && !user && (
+                    <p className="mt-4 text-sm text-gray-400">
+                        Para finalizar a compra,{" "}
+                        <Link href="/login" className="underline">
+                            entre
+                        </Link>{" "}
+                        ou{" "}
+                        <Link href="/register" className="underline">
+                            crie uma conta
+                        </Link>
+                        . Seu carrinho será mantido.
+                    </p>
+                )}
+
+                {errors.length > 0 && (
+                    <ul className="mt-4 space-y-1 text-sm text-red-400">
+                        {errors.map((message, i) => (
+                            <li key={i}>{message}</li>
+                        ))}
+                    </ul>
+                )}
             </div>
         </main>
     );
