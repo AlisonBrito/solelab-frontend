@@ -3,6 +3,7 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/Header";
 import { AuthProvider } from "@/context/AuthContext";
+import Footer from "@/components/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +30,8 @@ export default function RootLayout({ children }) {
         <AuthProvider>
           <CartProvider>
             <Header />
-            {children}
+            <div className="flex-1">{children}</div>
+            <Footer />
           </CartProvider>
         </AuthProvider>
       </body>

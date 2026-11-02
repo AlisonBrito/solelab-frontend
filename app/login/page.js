@@ -68,7 +68,7 @@ export default function LoginPage() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-md bg-white py-2 font-semibold text-black disabled:opacity-40"
+                    className="w-full rounded-md bg-brand py-2 font-semibold text-white disabled:opacity-40"
                 >
                     {loading ? "Entrando..." : "Entrar"}
                 </button>
