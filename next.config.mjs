@@ -1,13 +1,30 @@
+const isDev = process.env.NODE_ENV === "development";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  // Liga o Tailwind no Turbopack (veio no projeto original)
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
+      "*.css": { as: "*.css", loaders: ["@tailwindcss/turbopack"] },
     },
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "8000",
+        pathname: "/images/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "8000",
+        pathname: "/images/**",
+      },
+    ],
+    // Só em desenvolvimento: o Next 16 bloqueia IPs locais por segurança
+    dangerouslyAllowLocalIP: isDev,
   },
 };
 
