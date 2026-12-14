@@ -3,17 +3,33 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { COLOR_HEX } from "@/lib/colors";
 
 export default function VariantSelector({ product }) {
   const { addItem } = useCart();
-  const [selectedId, setSelectedId] = useState(null);
-  const [added, setAdded] = useState(false);
 
   const variants = product.variants;
-  const selected = variants.find((v) => v.id === selectedId);
+  const colors = [...new Set(variants.map((v) => v.color))];
 
-  function handleSelect(id) {
-    setSelectedId(id);
+  const [color, setColor] = useState(colors[0]);
+  const [size, setSize] = useState(null);
+  const [added, setAdded] = useState(false);
+
+  if (variants.length === 0) {
+    return <p className="mt-8 text-muted">Produto indisponível no momento.</p>;
+  }
+
+  const variantsOfColor = variants.filter((v) => v.color === color);
+  const selected = variantsOfColor.find((v) => v.size === size);
+
+  function handleColor(newColor) {
+    setColor(newColor);
+    setSize(null);
+    setAdded(false);
+  }
+
+  function handleSize(newSize) {
+    setSize(newSize);
     setAdded(false);
   }
 
@@ -24,6 +40,7 @@ export default function VariantSelector({ product }) {
       variantId: selected.id,
       productId: product.id,
       name: product.name,
+      image: product.image,
       price: Number(product.price),
       size: selected.size,
       color: selected.color,
@@ -34,53 +51,81 @@ export default function VariantSelector({ product }) {
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 font-semibold">Escolha tamanho e cor</h2>
-
-      <div className="flex flex-wrap gap-2">
-        {variants.map((variant) => {
-          const soldOut = variant.stock === 0;
-          const isSelected = variant.id === selectedId;
-
-          return (
+    <section className="mt-8 space-y-6">
+      <div>
+        <p className="mb-3 text-sm font-bold uppercase tracking-wide">
+          Cor: <span className="font-normal normal-case">{color}</span>
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {colors.map((item) => (
             <button
-              key={variant.id}
-              disabled={soldOut}
-              onClick={() => handleSelect(variant.id)}
-              className={`rounded-md border px-4 py-2 text-sm transition ${
-                isSelected ? "border-brand bg-brand text-white" : ""
-              } ${soldOut ? "cursor-not-allowed opacity-40" : "hover:border-gray-400"}`}
-            >
-              {variant.size} · {variant.color}
-            </button>
-          );
-        })}
+              key={item}
+              type="button"
+              title={item}
+              aria-label={item}
+              aria-pressed={item === color}
+              onClick={() => handleColor(item)}
+              className={`h-9 w-9 rounded-full border ${item === color ? "ring-2 ring-brand ring-offset-2" : ""
+                }`}
+              style={{ backgroundColor: COLOR_HEX[item] ?? "#d1d5db" }}
+            />
+          ))}
+        </div>
       </div>
 
-      {selected && (
-        <p className="mt-3 text-sm text-gray-400">
-          {selected.stock <= 5
-            ? `Últimas ${selected.stock} unidades`
-            : `${selected.stock} em estoque`}
+      <div>
+        <p className="mb-3 text-sm font-bold uppercase tracking-wide">
+          Tamanho
         </p>
-      )}
+        <div className="flex flex-wrap gap-2">
+          {variantsOfColor.map((variant) => {
+            const soldOut = variant.stock === 0;
+            const active = variant.size === size;
 
-      <button
-        onClick={handleAdd}
-        disabled={!selected}
-        className="mt-6 rounded-md bg-brand px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Adicionar ao carrinho
-      </button>
+            return (
+              <button
+                key={variant.id}
+                type="button"
+                disabled={soldOut}
+                aria-pressed={active}
+                onClick={() => handleSize(variant.size)}
+                className={`h-11 min-w-11 rounded-md border px-3 text-sm font-medium transition ${active
+                  ? "border-brand bg-brand text-white"
+                  : "hover:border-gray-400"
+                  } ${soldOut ? "cursor-not-allowed text-muted line-through opacity-40" : ""}`}
+              >
+                {variant.size}
+              </button>
+            );
+          })}
+        </div>
 
-      {added && (
-        <p className="mt-3 text-sm text-green-400">
-          Adicionado!{" "}
-          <Link href="/cart" className="underline">
-            Ver carrinho
-          </Link>
-        </p>
-      )}
+        {selected && (
+          <p className="mt-3 text-sm text-muted">
+            {selected.stock <= 5 ? `Últimas ${selected.stock} unidades` : `${selected.stock} em estoque`}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={!selected}
+          className="w-full rounded-md bg-brand py-3.5 text-sm font-bold uppercase tracking-wide text-white disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {selected ? "Adicionar ao carrinho" : "Selecione um tamanho"}
+        </button>
+
+        {added && (
+          <p className="mt-3 text-sm text-green-600">
+            Adicionado ao carrinho!{" "}
+            <Link href="/cart" className="font-semibold underline">
+              Ver carrinho
+            </Link>
+          </p>
+        )}
+      </div>
     </section>
   );
 }

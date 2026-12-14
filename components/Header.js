@@ -1,81 +1,170 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import Icon from "@/components/Icons";
+import HeaderSearch from "@/components/HeaderSearch";
 
 const NAV_LINKS = [
-    { label: "Masculino" },
-    { label: "Feminino" },
-    { label: "Marcas" },
-    { label: "Lançamentos" },
-    { label: "Outlet", accent: true },
+    { label: "Masculino", href: "/", active: true },
+    { label: "Feminino", href: "#" },
+    { label: "Kids", href: "#" },
+    { label: "Outlet", href: "#", accent: true },
 ];
+
+const iconButton =
+    "relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface";
 
 export default function Header() {
     const { totalItems } = useCart();
     const { user, loaded, logout } = useAuth();
 
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef(null);
+
+    // Fecha o menu da conta quando o clique acontece fora dele
+    useEffect(() => {
+        function handleClick(event) {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClick);
+        return () => document.removeEventListener("mousedown", handleClick);
+    }, []);
+
+    function handleLogout() {
+        setMenuOpen(false);
+        logout();
+    }
+
     return (
-        <header className="border-b">
-            <div className="bg-brand py-2 text-center text-xs text-white">
-                Frete grátis em compras acima de R$ 599
+        <header>
+            {/* Faixa superior */}
+            <div className="bg-brand-dark text-xs text-white">
+                <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
+                    <p className="uppercase">
+                        <strong>Solelab :</strong>{" "}
+                        <span className="text-white/80">
+                            Sua curadoria favorita de tênis exclusivos
+                        </span>
+                    </p>
+
+                    <a href="#" className="hidden items-center gap-1.5 sm:flex">
+                        <Icon name="pin" className="h-4 w-4" />
+                        Encontre produtos perto de você
+                    </a>
+                </div>
             </div>
 
-            <div className="mx-auto grid max-w-6xl grid-cols-3 items-center px-4 py-4">
-                <div className="hidden md:block">
-                    <input
-                        type="search"
-                        placeholder="Buscar produtos"
-                        className="w-48 rounded-md border px-3 py-1.5 text-sm"
-                    />
-                </div>
+            {/* Linha principal */}
+            <div className="border-b">
+                <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-5">
+                    <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
+                        <a href="#" className="flex items-center gap-2 hover:text-muted">
+                            <Icon name="map" className="h-4 w-4" />
+                            Nossas Lojas
+                        </a>
+                        <a href="#" className="flex items-center gap-2 hover:text-muted">
+                            <Icon name="home" className="h-4 w-4" />
+                            Seja um franqueado
+                        </a>
+                    </div>
 
-                <Link
-                    href="/"
-                    className="col-start-2 justify-self-center text-2xl font-extrabold tracking-tight"
-                >
-                    SOLELAB
-                </Link>
-
-                <div className="col-start-3 flex items-center justify-end gap-4 text-sm">
-                    {loaded &&
-                        (user ? (
-                            <>
-                                <Link href="/orders" className="hover:underline">
-                                    Meus pedidos
-                                </Link>
-                                <span className="hidden text-muted sm:inline">
-                                    Olá, {user.name.split(" ")[0]}
-                                </span>
-                                <button onClick={logout} className="text-muted hover:underline">
-                                    Sair
-                                </button>
-                            </>
-                        ) : (
-                            <Link href="/login" className="hover:underline">
-                                Entrar
-                            </Link>
-                        ))}
-
-                    <Link href="/cart" className="flex items-center gap-2 font-medium">
-                        Carrinho
-                        {totalItems > 0 && (
-                            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white">
-                                {totalItems}
-                            </span>
-                        )}
+                    <Link
+                        href="/"
+                        className="col-start-2 text-3xl font-extrabold tracking-tight"
+                    >
+                        SOLELAB
                     </Link>
+
+                    <div className="col-start-3 flex items-center justify-end gap-1">
+                        <HeaderSearch />
+
+                        {/* Conta */}
+                        <div ref={menuRef} className="relative">
+                            {loaded && user ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => setMenuOpen((open) => !open)}
+                                        aria-label="Minha conta"
+                                        aria-expanded={menuOpen}
+                                        className={iconButton}
+                                    >
+                                        <Icon name="user" />
+                                    </button>
+
+                                    {menuOpen && (
+                                        <div className="absolute right-0 top-full z-20 mt-2 w-52 rounded-lg border bg-white p-2 shadow-lg">
+                                            <p className="px-3 py-2 text-sm text-muted">
+                                                Olá, {user.name.split(" ")[0]}
+                                            </p>
+                                            <Link
+                                                href="/orders"
+                                                onClick={() => setMenuOpen(false)}
+                                                className="block rounded-md px-3 py-2 text-sm hover:bg-surface"
+                                            >
+                                                Meus pedidos
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={handleLogout}
+                                                className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface"
+                                            >
+                                                Sair
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <Link href="/login" aria-label="Entrar" className={iconButton}>
+                                    <Icon name="user" />
+                                </Link>
+                            )}
+                        </div>
+
+                        {/* Favoritos (ainda não existe) */}
+                        <button
+                            type="button"
+                            disabled
+                            title="Favoritos (em breve)"
+                            aria-label="Favoritos (em breve)"
+                            className={`${iconButton} cursor-not-allowed opacity-50 hover:bg-transparent`}
+                        >
+                            <Icon name="heart" />
+                        </button>
+
+                        {/* Carrinho */}
+                        <Link href="/cart" aria-label="Carrinho" className={iconButton}>
+                            <Icon name="bag" />
+                            {totalItems > 0 && (
+                                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
+                                    {totalItems}
+                                </span>
+                            )}
+                        </Link>
+                    </div>
                 </div>
             </div>
 
-            <nav>
-                <ul className="mx-auto flex max-w-6xl items-center justify-center gap-8 px-4 pb-3 text-sm font-medium">
+            {/* Menu de categorias */}
+            <nav className="border-b bg-white">
+                <ul className="mx-auto flex max-w-6xl items-center justify-center gap-10 px-4 py-4 text-sm font-semibold uppercase tracking-wide">
                     {NAV_LINKS.map((link) => (
                         <li key={link.label}>
                             <Link
-                                href="/"
-                                className={link.accent ? "text-accent" : "hover:text-muted"}
+                                href={link.href}
+                                className={
+                                    link.accent
+                                        ? "text-accent"
+                                        : link.active
+                                            ? "text-ink"
+                                            : "text-muted hover:text-ink"
+                                }
                             >
                                 {link.label}
                             </Link>

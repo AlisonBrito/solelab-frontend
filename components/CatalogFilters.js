@@ -52,19 +52,28 @@ export default function CatalogFilters({ filters, current }) {
     function toggle(list, setList, value) {
         setList(
             list.includes(value)
-                ? list.filter((item) => item !== value) : [...list, value]
+                ? list.filter((item) => item !== value)
+                : [...list, value]
         );
     }
 
     function applyFilters(event) {
         event.preventDefault();
 
+        let min = minPrice;
+        let max = maxPrice;
+
+        // Se o mínimo ficou maior que o máximo, inverte os dois
+        if (min !== "" && max !== "" && Number(min) > Number(max)) {
+            [min, max] = [max, min];
+        }
+
         navigate({
             brand: brands.join(","),
             size: sizes.join(","),
             color: colors.join(","),
-            min_price: minPrice,
-            max_price: maxPrice,
+            min_price: min,
+            max_price: max,
         });
     }
 
@@ -73,7 +82,7 @@ export default function CatalogFilters({ filters, current }) {
     }
 
     return (
-        <form onSubmit={applyFilters} className="rounded-lg border px-5">
+        <form noValidate onSubmit={applyFilters} className="rounded-lg border px-5">
             <Section title="Marcas">
                 <ul className="space-y-2">
                     {filters.brands.map(({ brand, total }) => (
