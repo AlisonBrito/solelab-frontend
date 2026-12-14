@@ -1,13 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice } from "@/lib/format";
-
-// Regra simples: parcela mínima de R$ 100, em até 10 vezes
-function getInstallment(price) {
-    const value = Number(price);
-    const times = Math.min(10, Math.max(1, Math.floor(value / 100)));
-    return { times, amount: value / times };
-}
+import { formatPrice, getInstallment } from "@/lib/format";
 
 export default function ProductCard({ product, eager = false }) {
     const { times, amount } = getInstallment(product.price);
