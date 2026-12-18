@@ -29,7 +29,7 @@ export default async function ProductPage({ params }) {
                     Home
                 </Link>
                 {" / "}
-                <Link href="/" className="hover:underline">
+                <Link href="/catalogo" className="hover:underline">
                     Tênis
                 </Link>
                 {" / "}

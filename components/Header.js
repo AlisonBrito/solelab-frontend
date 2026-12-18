@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import Icon from "@/components/Icons";
 import HeaderSearch from "@/components/HeaderSearch";
 
 const NAV_LINKS = [
-    { label: "Masculino", href: "/", active: true },
+    { label: "Masculino", href: "/catalogo" },
     { label: "Feminino", href: "#" },
     { label: "Kids", href: "#" },
     { label: "Outlet", href: "#", accent: true },
@@ -20,6 +21,7 @@ const iconButton =
 export default function Header() {
     const { totalItems } = useCart();
     const { user, loaded, logout } = useAuth();
+    const pathname = usePathname();
 
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
@@ -161,7 +163,7 @@ export default function Header() {
                                 className={
                                     link.accent
                                         ? "text-accent"
-                                        : link.active
+                                        : pathname === link.href
                                             ? "text-ink"
                                             : "text-muted hover:text-ink"
                                 }

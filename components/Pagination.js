@@ -25,7 +25,7 @@ export default function Pagination({ meta, current }) {
 
     function href(target) {
         const query = buildQuery(current, { page: target > 1 ? String(target) : "" });
-        return query ? `/?${query}` : "/";
+        return query ? `/catalogo?${query}` : "/catalogo";
     }
 
     const base = "flex h-10 min-w-10 items-center justify-center rounded-md border px-3 text-sm";
