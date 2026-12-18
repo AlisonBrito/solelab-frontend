@@ -11,7 +11,7 @@ export default function HeaderSearch() {
 
         const term = new FormData(event.currentTarget).get("q")?.toString().trim();
 
-        router.push(term ? `/?q=${encodeURIComponent(term)}` : "/");
+        router.push(term ? `/catalogo?q=${encodeURIComponent(term)}` : "/catalogo");
     }
 
     return (
