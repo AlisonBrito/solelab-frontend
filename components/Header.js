@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import Icon from "@/components/Icons";
 import HeaderSearch from "@/components/HeaderSearch";
+import MobileMenu from "@/components/MobileMenu";
 
 const NAV_LINKS = [
     { label: "Masculino", href: "/catalogo" },
@@ -25,6 +26,19 @@ export default function Header() {
 
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
+
+    // Celular: barra de busca (lupa) e gaveta do menu (☰)
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    // useCallback mantém a mesma função entre renderizações,
+    // para o useEffect da gaveta não reiniciar à toa
+    const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
+
+    function openMobileMenu() {
+        setSearchOpen(false);
+        setMobileMenuOpen(true);
+    }
 
     // Fecha o menu da conta quando o clique acontece fora dele
     useEffect(() => {
@@ -46,7 +60,8 @@ export default function Header() {
     return (
         <header>
             {/* Faixa superior */}
-            <div className="bg-brand-dark text-xs text-white">
+            {/* A partir de sm: (640 px) */}
+            <div className="bg-brand-dark text-xs text-white hidden sm:block">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
                     <p className="uppercase">
                         <strong>Solelab :</strong>{" "}
@@ -62,29 +77,63 @@ export default function Header() {
                 </div>
             </div>
 
+            {/* Celular (< 640 px) */}
+            <div className="bg-brand-dark text-xs text-white sm:hidden">
+                <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-2.5">
+                    <p className="uppercase">
+                        <span className="text-white/80">
+                            Curadoria de tênis exclusivos
+                        </span>
+                    </p>
+                </div>
+            </div>
+
             {/* Linha principal */}
             <div className="border-b">
-                <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-5">
-                    <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
-                        <a href="#" className="flex items-center gap-2 hover:text-muted">
-                            <Icon name="map" className="h-4 w-4" />
-                            Nossas Lojas
-                        </a>
-                        <a href="#" className="flex items-center gap-2 hover:text-muted">
-                            <Icon name="home" className="h-4 w-4" />
-                            Seja um franqueado
-                        </a>
+                <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3 sm:gap-4 sm:py-5">
+                    {/* Coluna 1: ☰ e lupa (celular) + links institucionais (computador) */}
+                    <div className="flex items-center gap-1">
+                        <button
+                            type="button"
+                            aria-label="Abrir menu"
+                            aria-expanded={mobileMenuOpen}
+                            onClick={openMobileMenu}
+                            className={`${iconButton} lg:hidden`}
+                        >
+                            <Icon name="menu" />
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Buscar"
+                            aria-expanded={searchOpen}
+                            onClick={() => setSearchOpen(!searchOpen)}
+                            className={`${iconButton} xl:hidden`}
+                        >
+                            <Icon name="search" />
+                        </button>
+
+                        <div className="ml-2 hidden items-center gap-6 text-sm font-medium lg:flex">
+                            <a href="#" className="flex items-center gap-2 hover:text-muted">
+                                <Icon name="map" className="h-4 w-4" />
+                                Nossas Lojas
+                            </a>
+                            <a href="#" className="flex items-center gap-2 hover:text-muted">
+                                <Icon name="home" className="h-4 w-4" />
+                                Seja um franqueado
+                            </a>
+                        </div>
                     </div>
 
                     <Link
                         href="/"
-                        className="col-start-2 text-3xl font-extrabold tracking-tight"
+                        className="col-start-2 text-2xl font-extrabold tracking-tight sm:text-3xl"
                     >
                         SOLELAB
                     </Link>
 
                     <div className="col-start-3 flex items-center justify-end gap-1">
-                        <HeaderSearch />
+                        <HeaderSearch className="mr-3 hidden xl:flex" />
 
                         {/* Conta */}
                         <div ref={menuRef} className="relative">
@@ -135,7 +184,7 @@ export default function Header() {
                             disabled
                             title="Favoritos (em breve)"
                             aria-label="Favoritos (em breve)"
-                            className={`${iconButton} cursor-not-allowed opacity-50 hover:bg-transparent`}
+                            className={`${iconButton} cursor-not-allowed opacity-50 hover:bg-transparent max-sm:hidden`}
                         >
                             <Icon name="heart" />
                         </button>
@@ -153,8 +202,19 @@ export default function Header() {
                 </div>
             </div>
 
-            {/* Menu de categorias */}
-            <nav className="border-b bg-white">
+            {/* Barra de busca do celular, aberta pela lupa */}
+            {searchOpen && (
+                <div className="border-b px-4 py-3 xl:hidden">
+                    <HeaderSearch
+                        className="flex"
+                        autoFocus
+                        onSearch={() => setSearchOpen(false)}
+                    />
+                </div>
+            )}
+
+            {/* Menu de categorias (no celular, os links ficam na gaveta) */}
+            <nav className="hidden border-b bg-white lg:block">
                 <ul className="mx-auto flex max-w-6xl items-center justify-center gap-10 px-4 py-4 text-sm font-semibold uppercase tracking-wide">
                     {NAV_LINKS.map((link) => (
                         <li key={link.label}>
@@ -174,6 +234,15 @@ export default function Header() {
                     ))}
                 </ul>
             </nav>
+
+            <MobileMenu
+                open={mobileMenuOpen}
+                onClose={closeMobileMenu}
+                links={NAV_LINKS}
+                pathname={pathname}
+                user={loaded ? user : null}
+                onLogout={logout}
+            />
         </header>
     );
 }
