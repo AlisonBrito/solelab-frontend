@@ -61,7 +61,7 @@ export default async function CatalogPage({ searchParams }) {
         </Link>
       )}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
+      <div className="mt-6 grid gap-4 lg:mt-8 lg:gap-8 lg:grid-cols-[260px_1fr]">
         <aside>
           {/* A key reinicia o painel quando a URL muda, para os campos acompanharem */}
           <CatalogFilters
