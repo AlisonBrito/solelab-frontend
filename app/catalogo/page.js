@@ -89,7 +89,7 @@ export default async function CatalogPage({ searchParams }) {
               </Link>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="-mx-4 mt-6 grid grid-cols-2 gap-x-1 gap-y-6 sm:mx-0 sm:gap-4 lg:grid-cols-3">
               {products.map((product, index) => (
                 <ProductCard
                   key={product.id}

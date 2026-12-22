@@ -8,9 +8,9 @@ export default function ProductCard({ product, eager = false }) {
     return (
         <Link
             href={`/products/${product.id}`}
-            className="group block overflow-hidden rounded-lg border bg-white transition hover:shadow-md"
+            className="group block bg-white transition sm:overflow-hidden sm:rounded-lg sm:border sm:hover:shadow-md"
         >
-            <div className="relative aspect-[6/5] overflow-hidden bg-surface">
+            <div className="relative aspect-square overflow-hidden sm:aspect-[6/5] bg-surface">
                 {product.image ? (
                     <Image
                         src={product.image}
@@ -27,14 +27,14 @@ export default function ProductCard({ product, eager = false }) {
                 )}
             </div>
 
-            <div className="p-4">
+            <div className="px-3 pb-2 pt-3 sm:p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     {product.brand || product.category.name}
                 </p>
                 <h2 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold">
                     {product.name}
                 </h2>
-                <p className="mt-2 text-lg font-bold">{formatPrice(product.price)}</p>
+                <p className="mt-1 text-base font-bold sm:mt-2 sm:text-lg">{formatPrice(product.price)}</p>
                 <p className="mt-1 text-xs text-muted">
                     ou {times}× {formatPrice(amount)} sem juros
                 </p>
