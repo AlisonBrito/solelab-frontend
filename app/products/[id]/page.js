@@ -81,7 +81,7 @@ export default async function ProductPage({ params }) {
             {related.length > 0 && (
                 <section className="mt-14">
                     <h2 className="mb-6 text-xl font-bold">Você também pode gostar</h2>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <div className="-mx-4 grid grid-cols-2 gap-x-1 gap-y-6 sm:mx-0 sm:gap-4 lg:grid-cols-4">
                         {related.map((item) => (
                             <ProductCard key={item.id} product={item} />
                         ))}
