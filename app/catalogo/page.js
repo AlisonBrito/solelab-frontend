@@ -16,6 +16,18 @@ function catalogUrl(query) {
   return query ? `/catalogo?${query}` : "/catalogo";
 }
 
+export async function generateMetadata({ searchParams }) {
+  const { q } = sanitizeParams(await searchParams);
+
+  if (q) return { title: `Resultados para “${q}”` };
+
+  return {
+    title: "Tênis Masculinos",
+    description:
+      "Veja os tênis masculinos da SoleLab e filtre por marca, tamanho, cor e preço.",
+  };
+}
+
 export default async function CatalogPage({ searchParams }) {
   // Valores inválidos na URL são descartados em vez de quebrar a página
   const current = sanitizeParams(await searchParams);

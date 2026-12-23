@@ -16,8 +16,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "SoleLab",
-  description: "Sneakers e vestuário de luxo",
+  title: {
+    default: "SoleLab | Tênis e cultura sneaker",
+    // As outras páginas informam só o próprio nome, que entra no lugar do %s
+    template: "%s | SoleLab",
+  },
+  description:
+    "Curadoria de tênis Nike, Adidas, New Balance e outras marcas, com busca e filtros por tamanho, cor e preço.",
 };
 
 export default function RootLayout({ children }) {
