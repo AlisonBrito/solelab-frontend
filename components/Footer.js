@@ -51,8 +51,8 @@ export default function Footer() {
     return (
         <footer className="mt-16 bg-brand-dark text-sm text-white/70">
             <div className="mx-auto max-w-6xl px-4 pt-14">
-                <div className="grid gap-10 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
-                    <div>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+                    <div className="col-span-2 lg:col-span-1">
                         <p className="text-3xl font-extrabold tracking-tight text-white">
                             SOLELAB
                         </p>

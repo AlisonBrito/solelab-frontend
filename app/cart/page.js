@@ -63,7 +63,7 @@ export default function CartPage() {
                 <h1 className="text-3xl font-extrabold">Meu carrinho</h1>
                 <p className="mt-4 text-muted">Seu carrinho está vazio.</p>
                 <Link
-                    href="/"
+                    href="/catalogo"
                     className="mt-6 inline-block rounded-md bg-brand px-6 py-3 text-sm font-bold uppercase tracking-wide text-white"
                 >
                     Ver catálogo
@@ -102,7 +102,7 @@ export default function CartPage() {
                                 )}
                             </Link>
 
-                            <div className="flex flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                 <div>
                                     <Link
                                         href={`/products/${item.productId}`}
@@ -121,7 +121,7 @@ export default function CartPage() {
                                     </button>
                                 </div>
 
-                                <div className="flex items-center gap-6">
+                                <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-6">
                                     <div className="flex items-center rounded-md border">
                                         <button
                                             onClick={() =>
@@ -146,7 +146,7 @@ export default function CartPage() {
                                         </button>
                                     </div>
 
-                                    <p className="w-28 text-right font-bold">
+                                    <p className="whitespace-nowrap font-bold sm:w-28 sm:text-right">
                                         {formatPrice(item.price * item.quantity)}
                                     </p>
                                 </div>
@@ -210,7 +210,7 @@ export default function CartPage() {
                     )}
 
                     <Link
-                        href="/"
+                        href="/catalogo"
                         className="mt-4 block text-center text-sm text-muted underline"
                     >
                         Continuar comprando

@@ -87,7 +87,7 @@ export default function RegisterPage() {
                 </button>
             </form>
 
-            <p className="mt-4 text-sm text-gray-400">
+            <p className="mt-4 text-sm text-muted">
                 Já tem conta?{" "}
                 <Link href="/login" className="underline">
                     Entrar

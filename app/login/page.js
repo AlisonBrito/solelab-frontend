@@ -74,7 +74,7 @@ export default function LoginPage() {
                 </button>
             </form>
 
-            <p className="mt-4 text-sm text-gray-400">
+            <p className="mt-4 text-sm text-muted">
                 Não tem conta?{" "}
                 <Link href="/register" className="underline">
                     Cadastre-se

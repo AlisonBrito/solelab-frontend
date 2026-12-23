@@ -21,7 +21,8 @@ export default function SortSelect({ current }) {
 
     return (
         <label className="flex items-center gap-2 text-sm text-muted">
-            Ordenar por:
+            {/* No celular o texto some da tela, mas o leitor de tela ainda o lê */}
+            <span className="max-sm:sr-only">Ordenar por:</span>
             <select
                 value={current.sort ?? "relevance"}
                 onChange={handleChange}
