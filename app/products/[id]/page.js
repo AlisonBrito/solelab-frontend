@@ -6,6 +6,21 @@ import { formatPrice, getInstallment } from "@/lib/format";
 import VariantSelector from "@/components/VariantSelector";
 import ProductCard from "@/components/ProductCard";
 
+// O getProduct daqui e o da página viram uma única chamada à API: o Next reaproveita o fetch
+export async function generateMetadata({ params }) {
+    const { id } = await params;
+    const product = await getProduct(id);
+
+    if (!product) {
+        notFound();
+    }
+
+    return {
+        title: product.name,
+        description: `${product.name} por ${formatPrice(product.price)} na SoleLab. Escolha a cor e o tamanho.`,
+    };
+}
+
 export default async function ProductPage({ params }) {
     const { id } = await params;
 
