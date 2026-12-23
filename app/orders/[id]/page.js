@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
 
 const STATUS_LABELS = {
     pending: "Aguardando pagamento",
@@ -39,7 +40,7 @@ export default function OrderPage() {
     if (!token) {
         return (
             <main className="mx-auto max-w-3xl p-6">
-                <p className="text-gray-400">
+                <p className="text-muted">
                     Você precisa{" "}
                     <Link href="/login" className="underline">
                         entrar
@@ -64,7 +65,7 @@ export default function OrderPage() {
     if (!order) {
         return (
             <main className="mx-auto max-w-3xl p-6">
-                <p className="text-gray-400">Carregando pedido...</p>
+                <p className="text-muted">Carregando pedido...</p>
             </main>
         );
     }
@@ -72,7 +73,7 @@ export default function OrderPage() {
     return (
         <main className="mx-auto max-w-3xl p-6">
             <h1 className="text-2xl font-bold">Pedido #{order.id}</h1>
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-muted">
                 {STATUS_LABELS[order.status] || order.status} ·{" "}
                 {new Date(order.created_at).toLocaleDateString("pt-BR")}
             </p>
@@ -81,28 +82,30 @@ export default function OrderPage() {
                 {order.items.map((item) => (
                     <li
                         key={item.id}
-                        className="flex items-center justify-between rounded-lg border p-4"
+                        className="flex items-center justify-between gap-4 rounded-lg border p-4"
                     >
                         <div>
                             <p className="font-semibold">{item.product_name}</p>
-                            <p className="text-sm text-gray-400">
+                            <p className="text-sm text-muted">
                                 Tamanho {item.size} · {item.color} · {item.quantity}x
                             </p>
                         </div>
-                        <p>R$ {(Number(item.price) * item.quantity).toFixed(2)}</p>
+                        <p className="shrink-0 whitespace-nowrap">
+                            {formatPrice(item.price * item.quantity)}
+                        </p>
                     </li>
                 ))}
             </ul>
 
             <p className="mt-6 border-t pt-4 text-xl font-bold">
-                Total: R$ {Number(order.total).toFixed(2)}
+                Total: {formatPrice(order.total)}
             </p>
 
             <div className="mt-6 flex gap-4 text-sm">
                 <Link href="/orders" className="underline">
                     Meus pedidos
                 </Link>
-                <Link href="/" className="underline">
+                <Link href="/catalogo" className="underline">
                     Continuar comprando
                 </Link>
             </div>
