@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import PayButton from "@/components/PayButton";
+import TestPaymentNotice from "@/components/TestPaymentNotice";
 
 const STATUS_LABELS = {
     pending: "Aguardando pagamento",
@@ -123,7 +124,12 @@ export default function OrderPage() {
                 Total: {formatPrice(order.total)}
             </p>
 
-            {canPay && <PayButton orderId={order.id} />}
+            {canPay && (
+                <>
+                    <TestPaymentNotice />
+                    <PayButton orderId={order.id} />
+                </>
+            )}
 
             <div className="mt-6 flex gap-4 text-sm">
                 <Link href="/orders" className="underline">

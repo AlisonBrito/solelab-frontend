@@ -50,7 +50,7 @@ export default function PayButton({ orderId }) {
                 {opening ? "Abrindo o pagamento..." : "Pagar com Mercado Pago"}
             </button>
             <p className="mt-2 text-xs text-muted">
-                Você será levado ao site do Mercado Pago. Ambiente de teste: não use um cartão real.
+                Você será levado ao site do Mercado Pago.
             </p>
             {error && (
                 <p role="alert" className="mt-3 text-sm text-red-500">
