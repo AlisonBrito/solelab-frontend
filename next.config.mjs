@@ -10,6 +10,12 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
+      // Fotos dos produtos no site publicado (API no Render)
+      {
+        protocol: "https",
+        hostname: "solelab-api.onrender.com",
+        pathname: "/images/**",
+      },
       {
         protocol: "http",
         hostname: "127.0.0.1",
