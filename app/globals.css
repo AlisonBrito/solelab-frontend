@@ -25,3 +25,29 @@
     font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   }
 }
+
+/* Aviso de "servidor acordando": espera 3s e então aparece */
+.waking-notice {
+  animation: waking-appear 0.4s ease-out 3s both;
+}
+
+/* A barra é uma estimativa: enche em 60s, o tempo máximo comum do servidor */
+.waking-bar {
+  animation: waking-fill 60s ease-out 3s both;
+}
+
+@keyframes waking-appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes waking-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 95%;
+  }
+}

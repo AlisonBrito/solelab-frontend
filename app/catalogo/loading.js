@@ -1,4 +1,5 @@
 import ProductCardSkeleton from "@/components/ProductCardSkeleton";
+import WakingNotice from "@/components/WakingNotice";
 
 export default function CatalogLoading() {
     return (
@@ -24,6 +25,8 @@ export default function CatalogLoading() {
                     </div>
                 </div>
             </div>
+
+            <WakingNotice />
         </main>
     );
 }

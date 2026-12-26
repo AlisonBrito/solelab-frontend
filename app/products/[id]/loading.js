@@ -1,3 +1,5 @@
+import WakingNotice from "@/components/WakingNotice";
+
 export default function ProductLoading() {
     return (
         <main className="mx-auto max-w-6xl px-4 py-8">
@@ -21,6 +23,8 @@ export default function ProductLoading() {
                     </div>
                 </div>
             </div>
+
+            <WakingNotice />
         </main>
     );
 }
