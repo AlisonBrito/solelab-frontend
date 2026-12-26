@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
+import PayButton from "@/components/PayButton";
 
 const STATUS_LABELS = {
     pending: "Aguardando pagamento",
@@ -14,8 +15,18 @@ const STATUS_LABELS = {
     cancelled: "Cancelado",
 };
 
+// O Mercado Pago devolve o cliente com ?status=... na URL. Qualquer pessoa pode digitar
+// isso, então serve só para escolher a mensagem: quem diz se está pago é o backend.
+const RETURN_MESSAGES = {
+    approved: "O Mercado Pago recebeu seu pagamento. Estamos confirmando, e o pedido será atualizado em instantes.",
+    in_process: "Seu pagamento está em análise. O pedido será atualizado quando ela terminar.",
+    pending: "Seu pagamento ainda não foi concluído. Se escolheu Pix, pague dentro do prazo.",
+    rejected: "O pagamento foi recusado, e nada foi cobrado.",
+};
+
 export default function OrderPage() {
     const { id } = useParams();
+    const returnStatus = useSearchParams().get("status");
     const { token, loaded } = useAuth();
 
     const [order, setOrder] = useState(null);
@@ -70,6 +81,11 @@ export default function OrderPage() {
         );
     }
 
+    const isPending = order.status === "pending";
+    const returnMessage = isPending ? RETURN_MESSAGES[returnStatus] : null;
+    // Pagamento já enviado: esconde o botão para ninguém pagar duas vezes
+    const canPay = isPending && !["approved", "in_process"].includes(returnStatus);
+
     return (
         <main className="mx-auto max-w-3xl p-6">
             <h1 className="text-2xl font-bold">Pedido #{order.id}</h1>
@@ -77,6 +93,12 @@ export default function OrderPage() {
                 {STATUS_LABELS[order.status] || order.status} ·{" "}
                 {new Date(order.created_at).toLocaleDateString("pt-BR")}
             </p>
+
+            {returnMessage && (
+                <p role="status" className="mt-4 rounded-lg border bg-surface p-4 text-sm">
+                    {returnMessage}
+                </p>
+            )}
 
             <ul className="mt-6 space-y-3">
                 {order.items.map((item) => (
@@ -100,6 +122,8 @@ export default function OrderPage() {
             <p className="mt-6 border-t pt-4 text-xl font-bold">
                 Total: {formatPrice(order.total)}
             </p>
+
+            {canPay && <PayButton orderId={order.id} />}
 
             <div className="mt-6 flex gap-4 text-sm">
                 <Link href="/orders" className="underline">
