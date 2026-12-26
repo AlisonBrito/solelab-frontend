@@ -50,6 +50,11 @@ const chip =
 export default function Footer() {
     return (
         <footer className="mt-16 bg-brand-dark text-sm text-white/70">
+            <p className="bg-accent px-4 py-3 text-center font-semibold text-ink">
+                Loja fictícia, criada como projeto de portfólio. Nenhum produto é vendido ou
+                entregue, e os pagamentos são apenas de teste.
+            </p>
+
             <div className="mx-auto max-w-6xl px-4 pt-14">
                 <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
                     <div className="col-span-2 lg:col-span-1">
@@ -96,8 +101,7 @@ export default function Footer() {
 
                 <div className="flex flex-col gap-4 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs">
-                        © {new Date().getFullYear()} SOLELAB. Todos os direitos reservados.
-                        CNPJ: 00.000.000/0001-00
+                        © {new Date().getFullYear()} SOLELAB. Projeto de portfólio, sem fins comerciais.
                     </p>
 
                     <div className="flex gap-3">

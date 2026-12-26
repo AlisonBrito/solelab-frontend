@@ -394,6 +394,10 @@ export default async function HomePage() {
             </h2>
           </div>
 
+          <p className="mt-2 text-center text-sm text-muted">
+            Depoimentos fictícios, usados só para demonstrar o layout.
+          </p>
+
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {TESTIMONIALS.map((item) => (
               <figure
