@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage() {
     const { login } = useAuth();
@@ -46,16 +47,13 @@ export default function LoginPage() {
                     />
                 </div>
 
-                <div>
-                    <label className="mb-1 block text-sm">Senha</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        className="w-full rounded-md border bg-transparent px-3 py-2"
-                    />
-                </div>
+                <PasswordInput
+                    label="Senha"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                />
 
                 {errors.length > 0 && (
                     <ul className="space-y-1 text-sm text-red-400">

@@ -51,3 +51,8 @@
     width: 95%;
   }
 }
+
+/* O Edge desenha um "olho" próprio no campo de senha; usamos só o nosso */
+.password-input::-ms-reveal {
+  display: none;
+}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function RegisterPage() {
     const { register } = useAuth();
@@ -58,17 +59,14 @@ export default function RegisterPage() {
                     />
                 </div>
 
-                <div>
-                    <label className="mb-1 block text-sm">Senha (mínimo 8 caracteres)</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={8}
-                        className="w-full rounded-md border bg-transparent px-3 py-2"
-                    />
-                </div>
+                <PasswordInput
+                    label="Senha (mínimo 8 caracteres)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                />
 
                 {errors.length > 0 && (
                     <ul className="space-y-1 text-sm text-red-400">
