@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SoleLab
 
-## Getting Started
+E-commerce de sneakers completo, do catálogo ao pagamento, criado como projeto de portfólio full stack.
 
-First, run the development server:
+**[Acesse o site](https://solelab-frontend.vercel.app)** · [Repositório da API](https://github.com/AlisonBrito/solelab-backend)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> A loja é fictícia: nada é vendido nem cobrado. A hospedagem gratuita desliga a API após 15 minutos sem visitas, então o primeiro acesso pode levar cerca de 1 minuto.
+
+![Página inicial da SoleLab](docs/home.jpg)
+
+## Sobre o projeto
+
+Sou apaixonado por sneakers, e foi dessa paixão que saiu o tema da SoleLab. Criei o projeto para evoluir como desenvolvedor full stack, construindo um site que pudesse se tornar um produto vendável e que mostrasse meu trabalho a recrutadores da área em que tanto desejo entrar. Ele também abre uma sequência de novos projetos que estão por vir.
+
+A parte mais difícil foram as validações do backend e, no geral, trabalhar com tecnologias novas para mim: PHP e os frameworks Laravel e Next.js. A SoleLab me deu uma visão ampla do que terei pela frente e me mostrou que nunca sabemos o bastante: sempre há mais a conhecer.
+
+## Funcionalidades
+
+- Catálogo com busca, filtros por marca, tamanho, cor e preço, ordenação e paginação
+- Página de produto com escolha de cor e tamanho
+- Carrinho, cadastro, login e histórico de pedidos
+- Pagamento de teste pelo Mercado Pago, confirmado automaticamente
+- Controle de estoque e cancelamento de pedidos não pagos
+- Layout adaptado para celular
+
+| Catálogo | Celular |
+|---|---|
+| ![Catálogo com filtros](docs/catalogo.jpg) | <img src="docs/celular.jpg" alt="Catálogo no celular" width="260"> |
+
+![Página de produto](docs/produto.jpg)
+
+## Faça uma compra de teste
+
+1. Abra o [site](https://solelab-frontend.vercel.app) em uma **janela anônima**. O Mercado Pago recusa o pagamento de teste se a sua conta real estiver aberta no navegador.
+2. Crie uma conta com dados fictícios ou entre com `alison@teste.com` / `senha12345`. Essa conta é compartilhada: outros visitantes veem os pedidos feitos nela.
+3. Escolha um tênis, finalize o pedido e clique em **Pagar com Mercado Pago**.
+4. Escolha cartão, sem entrar em nenhuma conta, e use estes dados de teste:
+
+| Campo | Valor |
+|---|---|
+| Número | `5480 8328 0103 3311` |
+| Validade | `11/30` |
+| Código de segurança | `123` |
+| Nome | `APRO` |
+| CPF | `12345678909` |
+
+5. Volte à página do pedido e atualize: ele aparece como **Pago**.
+
+## Tecnologias
+
+| Parte | Tecnologias | Hospedagem |
+|---|---|---|
+| Site | Next.js 16 (App Router), React 19, Tailwind CSS 4, JavaScript | Vercel |
+| API | PHP 8.5, Laravel 13, Sanctum, Docker | Render |
+| Banco | PostgreSQL | Neon |
+| Pagamento | Mercado Pago (Checkout Pro, modo de teste) | |
+
+```mermaid
+flowchart LR
+    U[Navegador] --> V[Site: Next.js na Vercel]
+    V -->|catálogo| A[API: Laravel no Render]
+    U -->|login, pedidos| A
+    A --> B[(PostgreSQL no Neon)]
+    A -->|cria e consulta a cobrança| M[Mercado Pago]
+    U -->|paga| M
+    M -->|webhook assinado| A
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Decisões técnicas
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+- **A URL guarda os filtros do catálogo.** Dá para compartilhar uma busca, usar o botão voltar e recarregar sem perder nada.
+- **O catálogo é montado no servidor**, então o HTML já chega ao navegador com os produtos.
+- **O site não envia preços.** Ele manda só a variante e a quantidade; a API calcula o total.
+- **A página de retorno não confirma o pagamento.** Ela só escolhe a mensagem. Quem define se o pedido está pago é a API, pelo webhook.
+- **Tela de espera para a API gratuita**, com esqueletos de carregamento e um aviso enquanto o servidor acorda.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+As decisões sobre estoque, pagamento e segurança estão no [README da API](https://github.com/AlisonBrito/solelab-backend#decisões-técnicas).
 
-## Learn More
+## Como rodar
 
-To learn more about Next.js, take a look at the following resources:
+Você precisa do Node.js 20.9 ou superior e da [API](https://github.com/AlisonBrito/solelab-backend#como-rodar) rodando em `http://127.0.0.1:8000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git clone https://github.com/AlisonBrito/solelab-frontend.git
+cd solelab-frontend
+npm install
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Crie um arquivo `.env.local` com:
 
-## Deploy on Vercel
+```
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Depois, rode `npm run dev` e abra `http://localhost:3000`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limitações e próximos passos
+
+- O token de login fica no `localStorage`. Um cookie `httpOnly` protegeria melhor contra roubo por scripts maliciosos.
+- As páginas Feminino, Kids e Outlet, os favoritos e as avaliações ainda não existem.
+
+As marcas e imagens de produtos pertencem aos seus donos e aparecem aqui só para demonstração, sem vínculo com a SoleLab.
+
+## Autor
+
+**Alison Brito**: [github.com/AlisonBrito](https://github.com/AlisonBrito)
